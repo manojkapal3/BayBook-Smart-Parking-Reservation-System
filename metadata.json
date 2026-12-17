@@ -1,0 +1,6 @@
+{
+  "name": "BayBook – Smart Parking Reservation",
+  "description": "Smart parking reservations with simulated availability, collision prevention, and admin controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BayBook – Smart Parking Reservation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eceae4;--panel:#fbfaf7;--ink:#1d2227;--mute:#667078;--line:#d3d0c7;--asph:#3b4248;--paint:#f2f2ee;--free:#2f8f5b;--busy:#c2412d;--mine:#2563b8;--off:#8a8f94;--accent:#f0b429;--onaccent:#1d2227;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171a1d;--panel:#21262b;--ink:#ecebe6;--mute:#9aa3aa;--line:#363d44;--asph:#2a3036;--paint:#d9d9d3;--free:#4cc38a;--busy:#ee6b55;--mine:#6aa5f2;--off:#6c737a}}
+:root[data-theme="dark"]{--bg:#171a1d;--panel:#21262b;--ink:#ecebe6;--mute:#9aa3aa;--line:#363d44;--asph:#2a3036;--paint:#d9d9d3;--free:#4cc38a;--busy:#ee6b55;--mine:#6aa5f2;--off:#6c737a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Barlow,system-ui,sans-serif}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;margin:0;letter-spacing:.01em}
+.wrap{max-width:1180px;margin:0 auto;padding:16px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+h1{font-size:34px;line-height:1}
+h1 small{display:block;font:500 14px Barlow,sans-serif;color:var(--mute);margin-top:4px;letter-spacing:0}
+.tabs{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.tabs button{border:0;background:var(--panel);color:var(--ink);padding:8px 18px;font:600 14px Barlow,sans-serif;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--accent);color:var(--onaccent)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--mine);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:16px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+.card h2{font-size:22px;margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:3px;flex:1;min-width:140px}
+input,select{font:500 15px Barlow,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.btn{border:0;border-radius:6px;padding:9px 16px;font:600 15px Barlow,sans-serif;cursor:pointer;background:var(--accent);color:var(--onaccent)}
+.btn.sec{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.bad{background:var(--busy);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.scroll{overflow-x:auto}
+.lot{background:var(--asph);border-radius:8px;padding:14px 12px;min-width:640px}
+.bays{display:grid;grid-template-columns:repeat(10,1fr);gap:0}
+.lane{height:44px;margin:10px 0;border-top:2px dashed var(--paint);border-bottom:2px dashed var(--paint);opacity:.55;display:flex;align-items:center;justify-content:center;color:var(--paint);font:600 13px "Barlow Condensed",sans-serif;letter-spacing:.3em}
+.zone{color:var(--paint);font:600 13px "Barlow Condensed",sans-serif;opacity:.8;margin:0 0 4px 2px;letter-spacing:.08em}
+.bay{position:relative;height:92px;border:0;border-left:3px solid var(--paint);background:transparent;color:var(--paint);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6px 2px;font-family:Barlow,sans-serif}
+.bays .bay:last-child{border-right:3px solid var(--paint)}
+.bay .id{font:700 18px "Barlow Condensed",sans-serif}
+.bay .tag{font-size:11px;font-weight:600;opacity:.85}
+.bay.free{background:color-mix(in srgb,var(--free) 30%,transparent)}
+.bay.busy{background:color-mix(in srgb,var(--busy) 38%,transparent);cursor:not-allowed}
+.bay.mine{background:color-mix(in srgb,var(--mine) 45%,transparent)}
+.bay.off{background:repeating-linear-gradient(45deg,transparent 0 8px,rgba(255,255,255,.12) 8px 16px);color:#aab}
+.bay.sel{outline:3px solid var(--accent);outline-offset:-3px;z-index:1}
+.car{width:26px;height:44px}
+.car path{fill:var(--paint)}
+.slot-note{min-height:20px}
+.msg{padding:9px 12px;border-radius:6px;margin-top:10px;font-weight:500;background:color-mix(in srgb,var(--free) 18%,var(--panel));border:1px solid var(--free)}
+.msg.err{background:color-mix(in srgb,var(--busy) 16%,var(--panel));border-color:var(--busy)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--mute);font-weight:600;font-size:13px}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid var(--line)}
+.pill.active{border-color:var(--free);color:var(--free)}
+.pill.cancelled{border-color:var(--off);color:var(--off)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+.stat b{display:block;font:700 34px/1 "Barlow Condensed",sans-serif}
+.stat span{font-size:13px;color:var(--mute)}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}
+.bar div{height:100%;background:var(--busy)}
+.empty{color:var(--mute);padding:8px 0}
+.tw{overflow-x:auto}
+:root,:root:not([data-theme="light"]),:root[data-theme="dark"]{--bg:#e9ebec;--panel:#ffffff;--ink:#141414;--mute:#7b838a;--line:#e3e6e8;--asph:#fbfbfa;--paint:#d6dadd;--free:#3aa776;--busy:#d9534a;--mine:#e8b93f;--off:#a9b0b5;--accent:#e8b93f;--onaccent:#1a1a18}
+body{background:linear-gradient(135deg,#8e9ca4 0%,#cfd5d9 38%,#eceeee 100%) fixed;min-height:100vh}
+header{background:#fff;border-radius:999px;padding:10px 12px 10px 26px;box-shadow:0 1px 0 rgba(255,255,255,.7)}
+h1{font-size:30px}
+.tabs{border:0;background:#eef0f1;border-radius:999px;padding:4px;gap:4px}
+.tabs button{background:transparent;border-radius:999px;color:var(--mute)}
+.tabs button[aria-pressed=true]{background:#111;color:#fff}
+.card,.stat{border:0;border-radius:22px;background:rgba(255,255,255,.62);box-shadow:0 1px 0 rgba(255,255,255,.8) inset}
+.card h2{font-size:24px}
+input,select{background:#fff;border-radius:12px;border-color:var(--line)}
+.btn{border-radius:999px;padding:11px 22px}
+.btn.sec{background:#fff;border-color:var(--line)}
+.lot{background:var(--asph);border-radius:18px;box-shadow:0 0 0 1px var(--line)}
+.zone,.bay{color:var(--mute)}
+.zone{opacity:1}
+.lane{border-color:var(--paint);opacity:1;color:var(--off)}
+.bay.free{background:transparent}
+.bay.busy{background:color-mix(in srgb,var(--busy) 7%,transparent)}
+.bay.mine{background:#fbefc9;box-shadow:inset 0 0 0 2px #e8b93f}
+.bay.off{background:repeating-linear-gradient(45deg,transparent 0 8px,rgba(0,0,0,.05) 8px 16px);color:var(--off)}
+.bay.sel{outline:3px solid #111;outline-offset:-3px}
+.bay .id{font-weight:600}
+.car path{fill:#f6f6f4;stroke:#b9bfc4;stroke-width:1}
+.bar{height:26px;background:repeating-linear-gradient(90deg,#dfe2e4 0 5px,transparent 5px 9px);border-radius:0}
+.bar div{background:repeating-linear-gradient(90deg,#e8b93f 0 5px,transparent 5px 9px);border-radius:0}
+.pill{background:#fff}
+</style>
+</head>
+<body>
+<div class="wrap" id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>
+const {useState,useMemo,useEffect}=React;const h=React.createElement;
+const KEY='baybook-v1',HR=3600000,ME='You';
+const pad=n=>String(n).padStart(2,'0');
+const toInput=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
+const fmt=ms=>new Date(ms).toLocaleString([], {day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+const overlap=(aS,aE,bS,bE)=>aS<bE&&bS<aE; // the rule that prevents double booking
+
+function seed(){
+  const base=Math.ceil(Date.now()/HR)*HR;
+  const slots=[];
+  for(const z of ['A','B'])for(let i=1;i<=10;i++)slots.push({id:z+i,type:(i===1&&z==='A')||(i===10&&z==='B')?'ADA':(i===5?'EV':'Std'),off:z+i==='B9'});
+  const b=(n,slot,user,plate,vehicle,s,e)=>({id:n,slot,user,plate,vehicle,start:base+s*HR,end:base+e*HR,status:'active',made:Date.now()});
+  return{slots,bookings:[b(1,'A3','Ravi K.','MH02AB1234','Car',-1,2),b(2,'A7','Priya S.','MH01CD5678','Car',0,1),b(3,'B2','Imran A.','MH04EF9012','SUV',1,4),b(4,'A9','Neha P.','MH03GH3456','Bike',-2,5),b(5,'B6','Dev M.','MH12JK7890','Car',2,3),b(6,'A5','Sana T.','MH43LM2468','EV',0,3)],nextId:7};
+}
+function load(){try{const s=localStorage.getItem(KEY);if(s)return JSON.parse(s)}catch(e){}return seed()}
+
+function Car(){return h('svg',{className:'car',viewBox:'0 0 26 44','aria-hidden':true},h('path',{d:'M5 4Q13 0 21 4L23 14V36Q23 42 17 43H9Q3 42 3 36V14Z'}),h('path',{d:'M7 14H19L18 19H8ZM8 30H18L19 35H7Z',style:{fill:'#1b1b1b',stroke:'none'}}))}
+
+function App(){
+  const [data,setData]=useState(load);
+  const [mode,setMode]=useState('driver');
+  const base=useMemo(()=>Math.ceil(Date.now()/HR)*HR,[]);
+  const [ws,setWs]=useState(toInput(base));
+  const [we,setWe]=useState(toInput(base+2*HR));
+  const [sel,setSel]=useState(null);
+  const [f,setF]=useState({name:'',plate:'',vehicle:'Car'});
+  const [msg,setMsg]=useState(null);
+  useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}},[data]);
+
+  const S=new Date(ws).getTime(),E=new Date(we).getTime();
+  const validWin=!isNaN(S)&&!isNaN(E)&&E>S;
+  const active=data.bookings.filter(x=>x.status==='active');
+  const clash=(slot,s,e,list)=>list.find(x=>x.slot===slot&&x.status==='active'&&overlap(s,e,x.start,x.end));
+  const status=sl=>{
+    if(sl.off)return{k:'off'};
+    if(!validWin)return{k:'free'};
+    const c=clash(sl.id,S,E,active);
+    return c?{k:c.user===ME?'mine':'busy',c}:{k:'free'};
+  };
+  const info=useMemo(()=>data.slots.map(sl=>({sl,st:status(sl)})),[data,S,E]);
+  const count=k=>info.filter(x=>x.st.k===k).length;
+  const say=(t,err)=>setMsg({t,err});
+  const selSlot=data.slots.find(s=>s.id===sel);
+  const selSt=selSlot&&status(selSlot);
+
+  function book(){
+    if(!validWin)return say('End time must be after start time.',1);
+    if(!selSlot)return say('Pick a free slot on the grid first.',1);
+    if(!f.name.trim()||!f.plate.trim())return say('Enter your name and the vehicle plate number.',1);
+    if(selSlot.off)return say(selSlot.id+' is under maintenance.',1);
+    // re-check against latest data, as the backend would inside a transaction
+    const c=clash(selSlot.id,S,E,data.bookings.filter(x=>x.status==='active'));
+    if(c)return say(selSlot.id+' is already reserved from '+fmt(c.start)+' to '+fmt(c.end)+'. Choose another slot or time.',1);
+    const nb={id:data.nextId,slot:selSlot.id,user:ME,owner:f.name.trim(),plate:f.plate.trim().toUpperCase(),vehicle:f.vehicle,start:S,end:E,status:'active',made:Date.now()};
+    setData({...data,bookings:[...data.bookings,nb],nextId:data.nextId+1});
+    say('Booked '+nb.slot+' for '+nb.plate+', '+fmt(S)+' to '+fmt(E)+'. It is now unavailable to others in this window.');
+    setSel(null);
+  }
+  function cancel(id){setData({...data,bookings:data.bookings.map(x=>x.id===id?{...x,status:'cancelled'}:x)});say('Reservation #'+id+' cancelled. The slot is free again.')}
+  function toggleOff(id){setData({...data,slots:data.slots.map(s=>s.id===id?{...s,off:!s.off}:s)})}
+  function reset(){setData(seed());setSel(null);say('Demo data reset.')}
+
+  const bay=({sl,st})=>h('button',{key:sl.id,className:'bay '+st.k+(sel===sl.id?' sel':''),
+    'aria-label':'Slot '+sl.id+', '+({free:'available',busy:'reserved',mine:'reserved by you',off:'under maintenance'})[st.k],
+    onClick:()=>{setMsg(null);if(st.k==='busy'||st.k==='mine'){setSel(sl.id)}else setSel(sl.id)}},
+    h('span',{className:'tag'},sl.type==='Std'?'':sl.type),
+    (st.k==='busy'||st.k==='mine')?h(Car):h('span',null,st.k==='off'?'Closed':''),
+    h('span',{className:'id'},sl.id));
+
+  const lot=h('div',{className:'scroll'},h('div',{className:'lot'},
+    h('div',{className:'zone'},'ZONE A'),
+    h('div',{className:'bays'},info.filter(x=>x.sl.id[0]==='A').map(bay)),
+    h('div',{className:'lane'},'ENTRY  →  →  →  EXIT'),
+    h('div',{className:'bays'},info.filter(x=>x.sl.id[0]==='B').map(bay)),
+    h('div',{className:'zone',style:{marginTop:4}},'ZONE B')));
+
+  const winCard=h('div',{className:'card'},h('h2',null,'1. Choose your time window'),
+    h('div',{className:'row'},
+      h('label',null,'From',h('input',{type:'datetime-local',value:ws,onChange:e=>setWs(e.target.value)})),
+      h('label',null,'Until',h('input',{type:'datetime-local',value:we,onChange:e=>setWe(e.target.value)}))),
+    !validWin&&h('div',{className:'msg err'},'End time must be after start time.'),
+    h('p',{className:'empty',style:{margin:'8px 0 0'}},'The grid below updates to show which slots are free in exactly this window.'));
+
+  const gridCard=h('div',{className:'card'},h('h2',null,'2. Pick a slot'),lot,
+    h('div',{className:'legend'},
+      [['var(--free)','Available ('+count('free')+')'],['var(--busy)','Reserved ('+count('busy')+')'],['var(--mine)','Your booking ('+count('mine')+')'],['var(--off)','Maintenance ('+count('off')+')']].map(([c,t])=>h('span',{key:t},h('i',{style:{background:c}}),t))));
+
+  const mine=data.bookings.filter(x=>x.user===ME).sort((a,b)=>b.made-a.made);
+  const histTable=(list,admin)=>list.length?h('div',{className:'tw'},h('table',null,h('thead',null,h('tr',null,['#','Slot',admin?'Driver':'Vehicle','Window','Status',''].map((t,i)=>h('th',{key:i},t)))),
+    h('tbody',null,list.map(b=>h('tr',{key:b.id},h('td',null,b.id),h('td',null,b.slot),
+      h('td',null,admin?(b.owner||b.user)+' · '+b.plate:b.plate+' · '+b.vehicle),
+      h('td',null,fmt(b.start)+' – '+fmt(b.end)),
+      h('td',null,h('span',{className:'pill '+b.status},b.status)),
+      h('td',null,b.status==='active'&&h('button',{className:'btn sec',onClick:()=>cancel(b.id)},'Cancel'))))))):h('p',{className:'empty'},'No reservations yet.');
+
+  const driver=h('div',{className:'grid'},
+    h('div',null,winCard,gridCard),
+    h('div',null,
+      h('div',{className:'card'},h('h2',null,'3. Vehicle details'),
+        h('p',{className:'slot-note',style:{margin:'0 0 10px'}},selSlot?h('b',null,'Slot '+selSlot.id+' ('+selSlot.type+') · '+({free:'available',busy:'reserved',mine:'your booking',off:'under maintenance'})[selSt.k]):'No slot selected.'),
+        selSt&&selSt.c&&h('p',{className:'empty',style:{margin:'0 0 10px'}},'Reserved '+fmt(selSt.c.start)+' – '+fmt(selSt.c.end)+'. Try another slot or time.'),
+        h('div',{className:'row',style:{flexDirection:'column'}},
+          h('label',null,'Your name',h('input',{value:f.name,onChange:e=>setF({...f,name:e.target.value}),placeholder:'e.g. Aarav Shah'})),
+          h('label',null,'Plate number',h('input',{value:f.plate,onChange:e=>setF({...f,plate:e.target.value}),placeholder:'MH02XY4321'})),
+          h('label',null,'Vehicle type',h('select',{value:f.vehicle,onChange:e=>setF({...f,vehicle:e.target.value})},['Car','SUV','Bike','EV'].map(v=>h('option',{key:v},v))))),
+        h('div',{style:{marginTop:12}},h('button',{className:'btn',onClick:book,disabled:!selSlot||selSt.k!=='free'},'Reserve slot')),
+        msg&&h('div',{className:'msg'+(msg.err?' err':''),role:'status'},msg.t)),
+      h('div',{className:'card'},h('h2',null,'My booking history'),histTable(mine,false))));
+
+  const util=Math.round(100*(count('busy')+count('mine'))/Math.max(1,data.slots.length-count('off')));
+  const stat=(n,l)=>h('div',{className:'stat'},h('b',null,n),h('span',null,l));
+  const admin=h('div',null,
+    h('div',{className:'stats'},stat(data.slots.length,'Total slots'),stat(count('free'),'Free in window'),stat(count('busy')+count('mine'),'Reserved in window'),stat(count('off'),'Under maintenance'),
+      h('div',{className:'stat'},h('b',null,util+'%'),h('span',null,'Utilisation'),h('div',{className:'bar'},h('div',{style:{width:util+'%'}})))),
+    h('div',{className:'grid'},
+      h('div',null,winCard,gridCard),
+      h('div',null,
+        h('div',{className:'card'},h('h2',null,'Slot controls'),
+          selSlot?h('div',null,h('p',{style:{margin:'0 0 10px'}},'Slot '+selSlot.id+' is '+(selSlot.off?'closed for maintenance.':'open for booking.')),
+            h('button',{className:'btn',onClick:()=>toggleOff(selSlot.id)},selSlot.off?'Reopen slot':'Close for maintenance')):h('p',{className:'empty'},'Select a slot on the grid to close or reopen it.'),
+          h('div',{style:{marginTop:12}},h('button',{className:'btn sec',onClick:reset},'Reset demo data'))),
+        h('div',{className:'card'},h('h2',null,'All reservations'),histTable([...data.bookings].sort((a,b)=>b.start-a.start),true)))));
+
+  return h('div',null,
+    h('header',null,h('h1',null,'BayBook',h('small',null,'Smart parking reservations · simulated availability, no sensors')),
+      h('div',{className:'tabs',role:'group','aria-label':'View'},['driver','admin'].map(m=>h('button',{key:m,'aria-pressed':mode===m,onClick:()=>{setMode(m);setMsg(null)}},m==='driver'?'Driver':'Admin')))),
+    mode==='driver'?driver:admin);
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>
